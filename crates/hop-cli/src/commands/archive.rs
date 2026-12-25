@@ -9,6 +9,10 @@ pub fn set(store: &StoreFile, name: &str, archived: bool) -> Result<()> {
             .get_mut(name)
             .ok_or_else(|| HopError::NotFound(name.to_string()))?;
         bookmark.archived = archived;
+        if archived {
+            super::drop_managed_link(&s.sync_dir, name);
+        }
+
         Ok(())
     })?;
 

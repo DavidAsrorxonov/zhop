@@ -78,6 +78,15 @@ enum Cmd {
     Archive { name: String },
     /// Make an archived bookmark active again
     Unarchive { name: String },
+    /// Sync symlinks for active bookmarks into the hub directory (default ~/hop)
+    Sync {
+        /// Show what would change without changing anything
+        #[arg(long)]
+        dry_run: bool,
+        /// Also remove managed links whose bookmark is gone or archived
+        #[arg(long)]
+        prune: bool,
+    },
     /// Print shell integration (wrapper + completion) for zsh or bash
     Init {
         /// Target shell (default: detected from $SHELL)
@@ -139,6 +148,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Untag { name, tags } => commands::tag::remove(&store, &name, &tags),
         Cmd::Archive { name } => commands::archive::set(&store, &name, true),
         Cmd::Unarchive { name } => commands::archive::set(&store, &name, false),
+        Cmd::Sync { dry_run, prune } => commands::sync::run(&store, dry_run, prune),
         Cmd::Init { .. } => unreachable!("handled above"),
     }
 }

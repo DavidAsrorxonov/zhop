@@ -399,3 +399,112 @@ fn list_json_is_valid_and_complete() {
         .assert()
         .code(2);
 }
+
+fn hub(env: &Env) -> PathBuf {
+    env.home.join("hop")
+}
+
+#[test]
+fn sync_creates_symlinks_in_hub() {
+    let env = setup();
+    hop(&env).args(["add", "a", "proj"]).assert().success();
+
+    hop(&env)
+        .arg("sync")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("create  a"));
+    let target = fs::read_link(hub(&env).join("a")).unwrap();
+    assert_eq!(target.display().to_string(), canon(&env, "proj"));
+
+    hop(&env)
+        .arg("sync")
+        .assert()
+        .success()
+        .stdout("Everything is in sync.\n");
+}
+
+#[test]
+fn sync_dry_run_changes_nothing() {
+    let env = setup();
+    hop(&env).args(["add", "a", "proj"]).assert().success();
+
+    hop(&env)
+        .args(["sync", "--dry-run"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("Dry run").and(predicate::str::contains("create  a")));
+    assert!(!hub(&env).exists());
+}
+
+#[test]
+fn sync_conflict_exits_4_and_keeps_real_directory() {
+    let env = setup();
+    fs::create_dir_all(hub(&env).join("a")).unwrap(); // a real directory
+    hop(&env).args(["add", "a", "proj"]).assert().success();
+    hop(&env).args(["add", "b", "proj"]).assert().success();
+
+    hop(&env)
+        .arg("sync")
+        .assert()
+        .code(4)
+        .stdout(predicate::str::contains("conflict a"));
+
+    // The real directory is untouched; the other bookmark still synced.
+    assert!(fs::symlink_metadata(hub(&env).join("a"))
+        .unwrap()
+        .file_type()
+        .is_dir());
+    assert!(fs::read_link(hub(&env).join("b")).is_ok());
+}
+
+#[test]
+fn rm_and_archive_remove_only_managed_links() {
+    let env = setup();
+    hop(&env).args(["add", "a", "proj"]).assert().success();
+    hop(&env).args(["add", "b", "proj"]).assert().success();
+    hop(&env).arg("sync").assert().success();
+    std::os::unix::fs::symlink(env.work.join("proj"), hub(&env).join("hand")).unwrap();
+
+    hop(&env).args(["rm", "a"]).assert().success();
+    assert!(fs::symlink_metadata(hub(&env).join("a")).is_err());
+
+    hop(&env).args(["archive", "b"]).assert().success();
+    assert!(fs::symlink_metadata(hub(&env).join("b")).is_err());
+
+    // The user's own link survives, and nothing is left to sync.
+    assert!(fs::symlink_metadata(hub(&env).join("hand")).is_ok());
+    hop(&env)
+        .arg("sync")
+        .assert()
+        .success()
+        .stdout("Everything is in sync.\n");
+}
+
+#[test]
+fn sync_prune_removes_stale_links_only_when_asked() {
+    let env = setup();
+    hop(&env).args(["add", "a", "proj"]).assert().success();
+    hop(&env).arg("sync").assert().success();
+
+    // Remove the bookmark behind hop's back (as a hand edit or the GUI might).
+    let store_path = env.xdg.join("hop/bookmarks.json");
+    let mut value: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&store_path).unwrap()).unwrap();
+    value["bookmarks"].as_object_mut().unwrap().remove("a");
+    fs::write(&store_path, serde_json::to_string_pretty(&value).unwrap()).unwrap();
+
+    hop(&env)
+        .arg("sync")
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("stale   a"));
+    assert!(fs::symlink_metadata(hub(&env).join("a")).is_ok());
+
+    hop(&env)
+        .args(["sync", "--prune"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("remove  a"));
+    assert!(fs::symlink_metadata(hub(&env).join("a")).is_err());
+}

@@ -111,6 +111,15 @@ impl StoreFile {
         Ok(out)
     }
 
+    /// Run `f` with the lock held and a fresh read without saving anything.
+    /// For operations that act on other files like symlink syncing and must not
+    /// race with `update`.
+    pub fn locked<T>(&self, f: impl FnOnce(&Store) -> Result<T>) -> Result<T> {
+        let _guard = self.acquire_lock()?;
+        let store = self.load()?;
+        f(&store)
+    }
+
     fn acquire_lock(&self) -> Result<LockGuard> {
         fs::create_dir_all(&self.dir)?;
         let file = OpenOptions::new()
@@ -167,7 +176,7 @@ impl StoreFile {
     }
 }
 
-fn write_synced(path: &Path, bytes: &[u8]) -> io::Result<()> {
+pub(crate) fn write_synced(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut file = File::create(path)?;
     file.write_all(bytes)?;
     file.sync_all()
@@ -323,5 +332,32 @@ mod tests {
         }
 
         assert_eq!(store_file.load().unwrap().bookmarks.len(), 40);
+    }
+
+    #[test]
+    fn locked_reads_under_the_lock_without_saving() {
+        let (_tmp, _dir, store_file) = setup();
+        add(&store_file, "a").unwrap();
+        let before = fs::read_to_string(store_file.data_path()).unwrap();
+
+        let count = store_file
+            .locked(|store| Ok(store.bookmarks.len()))
+            .unwrap();
+        assert_eq!(count, 1);
+        assert_eq!(fs::read_to_string(store_file.data_path()).unwrap(), before);
+
+        // The lock really is held while `locked` runs.
+        let impatient = store_file
+            .clone()
+            .with_lock_timeout(Duration::from_millis(100));
+        store_file
+            .locked(|_| {
+                assert!(matches!(
+                    impatient.update(|_| Ok(())),
+                    Err(HopError::StoreBusy)
+                ));
+                Ok(())
+            })
+            .unwrap();
     }
 }

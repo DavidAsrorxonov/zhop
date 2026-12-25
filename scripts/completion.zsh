@@ -6,6 +6,7 @@ _hop() {
     case "$words[2]" in
       add)  compadd -- --force --keep-symlinks ;;
       list) compadd -- --all --names --json --tag ;;
+      sync) compadd -- --dry-run --prune ;;
     esac
     return
   fi
@@ -21,6 +22,7 @@ _hop() {
       'untag:Remove tags from a bookmark'
       'archive:Hide a bookmark from list'
       'unarchive:Make an archived bookmark active'
+      'sync:Sync symlinks into the hub directory'
       'init:Print shell integration'
     )
     names=(${(f)"$(command hop list --names 2>/dev/null)"})
