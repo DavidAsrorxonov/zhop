@@ -1,5 +1,5 @@
-use hop_core::error::{HopError, Result};
-use hop_core::store::StoreFile;
+use zhop_core::error::{HopError, Result};
+use zhop_core::store::StoreFile;
 
 fn print_tags(name: &str, tags: &[String]) {
     if tags.is_empty() {

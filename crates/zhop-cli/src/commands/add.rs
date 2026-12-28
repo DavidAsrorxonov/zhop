@@ -1,10 +1,10 @@
 use std::collections::btree_map::Entry;
 use std::env;
 
-use hop_core::error::{HopError, Result};
-use hop_core::model::{now_utc, Bookmark};
-use hop_core::resolve::{home_dir, normalize_target};
-use hop_core::store::StoreFile;
+use zhop_core::error::{HopError, Result};
+use zhop_core::model::{now_utc, Bookmark};
+use zhop_core::resolve::{home_dir, normalize_target};
+use zhop_core::store::StoreFile;
 
 pub fn run(
     store: &StoreFile,

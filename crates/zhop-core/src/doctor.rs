@@ -1,4 +1,4 @@
-//! Health checks for the bookmark store and the sync hub (`hop doctor`).
+//! Health checks for the bookmark store and the sync hub (`zhop doctor`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -101,7 +101,7 @@ fn sync_findings(store: &Store, sync_dir: &Path, bad: &BTreeSet<&str>) -> Result
             ),
         )]);
     }
-    // Only check links once the user has run `hop sync` at least once.
+    // Only check links once the user has run `zhop sync` at least once.
     if !sync_dir.join(MANIFEST_FILE).exists() {
         return Ok(Vec::new());
     }
@@ -116,15 +116,15 @@ fn sync_findings(store: &Store, sync_dir: &Path, bad: &BTreeSet<&str>) -> Result
             }
             Action::Stale { name } => findings.push(Finding::warning(
                 name,
-                "managed symlink has no active bookmark; run `hop sync --prune`",
+                "managed symlink has no active bookmark; run `zhop sync --prune`",
             )),
             Action::Create { name, .. } => findings.push(Finding::warning(
                 name,
-                "no symlink in the sync directory yet; run `hop sync`",
+                "no symlink in the sync directory yet; run `zhop sync`",
             )),
             Action::Update { name, .. } => findings.push(Finding::warning(
                 name,
-                "symlink points to an old location; run `hop sync`",
+                "symlink points to an old location; run `zhop sync`",
             )),
             Action::Remove { .. } => {} // only planned with --prune
         }
@@ -268,7 +268,7 @@ mod tests {
     #[test]
     fn sync_checks_only_run_after_first_sync() {
         let fx = fixture();
-        fs::create_dir_all(&fx.hub).unwrap(); // hub exists, but hop never synced
+        fs::create_dir_all(&fx.hub).unwrap(); // hub exists, but zhop never synced
         let mut store = store_of(vec![("a", fx.root.join("t-a"), false)]);
         assert!(check(&store, Some(&fx.hub)).unwrap().is_empty());
 
@@ -280,7 +280,7 @@ mod tests {
             Bookmark::new(fx.root.join("t-b"), now_utc()),
         );
         let findings = check(&store, Some(&fx.hub)).unwrap();
-        assert!(has(&findings, "b", Severity::Warning, "hop sync"));
+        assert!(has(&findings, "b", Severity::Warning, "zhop sync"));
     }
 
     #[test]

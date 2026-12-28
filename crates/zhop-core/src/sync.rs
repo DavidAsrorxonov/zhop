@@ -14,8 +14,8 @@ use crate::name::validate as validate_name;
 use crate::resolve::expand_tilde;
 use crate::store::write_synced;
 
-/// Manifest file inside `sync_dir`: which links hop created.
-pub const MANIFEST_FILE: &str = ".hop-managed";
+/// Manifest file inside `sync_dir`: which links zhop created.
+pub const MANIFEST_FILE: &str = ".zhop-managed";
 const MANIFEST_VERSION: u32 = 1;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -90,7 +90,7 @@ pub enum Action {
     Stale {
         name: String,
     },
-    /// Something hop refuses to touch.
+    /// Something zhop refuses to touch.
     Conflict {
         name: String,
         reason: String,
@@ -110,7 +110,7 @@ pub fn resolve_sync_dir(configured: &str, home: &Path) -> Result<PathBuf> {
 }
 
 /// `sync_dir/name`, but only if `name` is exactly one plain path component.
-/// Guarantees hop never touches anything outside `sync_dir`, even if a
+/// Guarantees zhop never touches anything outside `sync_dir`, even if a
 /// hand-edited file contains a name like `../x`.
 fn link_path(sync_dir: &Path, name: &str) -> Option<PathBuf> {
     let mut components = Path::new(name).components();
@@ -171,7 +171,7 @@ pub fn plan(store: &Store, sync_dir: &Path, prune: bool) -> Result<Vec<Action>> 
                     actions.push(Action::Conflict {
                         name: name.clone(),
                         reason: format!(
-                            "a symlink not managed by hop already points to {}",
+                            "a symlink not managed by zhop already points to {}",
                             current.display()
                         ),
                     });
@@ -181,7 +181,7 @@ pub fn plan(store: &Store, sync_dir: &Path, prune: bool) -> Result<Vec<Action>> 
                 let kind = if meta.is_dir() { "directory" } else { "file" };
                 actions.push(Action::Conflict {
                     name: name.clone(),
-                    reason: format!("a real {kind} already exists here; hop never overwrites it"),
+                    reason: format!("a real {kind} already exists here; zhop never overwrites it"),
                 });
             }
         }
@@ -238,7 +238,7 @@ pub fn apply(actions: &[Action], sync_dir: &Path) -> Result<()> {
 }
 
 /// Remove one managed link (used by `rm` and `archive`). Returns whether
-/// the name was managed. Links hop didn't create are never touched.
+/// the name was managed. Links zhop didn't create are never touched.
 pub fn remove_managed_link(sync_dir: &Path, name: &str) -> Result<bool> {
     let mut manifest = Manifest::load(sync_dir)?;
     if !manifest.links.contains_key(name) {
@@ -262,7 +262,7 @@ fn require_link(sync_dir: &Path, name: &str) -> Result<PathBuf> {
 /// Atomically (re)point `link` at `target`: build a temp symlink, then
 /// rename it over the old one.
 fn replace_symlink(target: &Path, link: &Path, sync_dir: &Path) -> io::Result<()> {
-    let tmp = sync_dir.join(format!(".hop-tmp-{}", std::process::id()));
+    let tmp = sync_dir.join(format!(".zhop-tmp-{}", std::process::id()));
     let _ = fs::remove_file(&tmp);
     symlink(target, &tmp)?;
     if let Err(e) = fs::rename(&tmp, link) {
@@ -517,15 +517,15 @@ mod tests {
     fn resolve_sync_dir_cases() {
         let home = Path::new("/Users/alice");
         assert_eq!(
-            resolve_sync_dir("~/hop", home).unwrap(),
-            PathBuf::from("/Users/alice/hop")
+            resolve_sync_dir("~/zhop", home).unwrap(),
+            PathBuf::from("/Users/alice/zhop")
         );
         assert_eq!(
             resolve_sync_dir("/srv/hub", home).unwrap(),
             PathBuf::from("/srv/hub")
         );
         assert!(matches!(
-            resolve_sync_dir("hop", home),
+            resolve_sync_dir("zhop", home),
             Err(HopError::SyncConflict { .. })
         ));
     }

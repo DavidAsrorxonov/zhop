@@ -1,5 +1,5 @@
-# zsh completion for hop. Needs compinit to have run before this is loaded.
-_hop() {
+# zsh completion for zhop. Needs compinit to have run before this is loaded.
+_zhop() {
   local -a subcmds names
 
   if [[ "$words[CURRENT]" == -* ]]; then
@@ -26,7 +26,7 @@ _hop() {
       'doctor:Check for problems'
       'init:Print shell integration'
     )
-    names=(${(f)"$(command hop list --names 2>/dev/null)"})
+    names=(${(f)"$(command zhop list --names 2>/dev/null)"})
     _describe -t commands 'command' subcmds
     compadd -a names
     return
@@ -35,13 +35,13 @@ _hop() {
   case "$words[2]" in
     go|path|archive)
       if (( CURRENT == 3 )); then
-        names=(${(f)"$(command hop list --names 2>/dev/null)"})
+        names=(${(f)"$(command zhop list --names 2>/dev/null)"})
         compadd -a names
       fi
       ;;
     rm|tag|untag|unarchive)
       if (( CURRENT == 3 )); then
-        names=(${(f)"$(command hop list --all --names 2>/dev/null)"})
+        names=(${(f)"$(command zhop list --all --names 2>/dev/null)"})
         compadd -a names
       fi
       ;;
@@ -55,5 +55,5 @@ _hop() {
 }
 
 if (( $+functions[compdef] )); then
-  compdef _hop hop
+  compdef _zhop zhop
 fi

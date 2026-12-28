@@ -1,6 +1,6 @@
 [package]
-name = "hop-core"
-description = "Core domain logic for hop"
+name = "zhop-core"
+description = "Core domain logic for zhop"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

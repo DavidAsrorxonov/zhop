@@ -2,7 +2,7 @@
 
 use clap::ValueEnum;
 
-const WRAPPER: &str = include_str!("../../../scripts/hop-wrapper.sh");
+const WRAPPER: &str = include_str!("../../../scripts/zhop-wrapper.sh");
 const COMPLETION_ZSH: &str = include_str!("../../../scripts/completion.zsh");
 const COMPLETION_BASH: &str = include_str!("../../../scripts/completion.bash");
 
@@ -49,7 +49,7 @@ mod tests {
     fn scripts_contain_wrapper_and_matching_completion() {
         let zsh = Shell::Zsh.script();
         let bash = Shell::Bash.script();
-        assert!(zsh.contains("hop() {") && zsh.contains("compdef _hop hop"));
-        assert!(bash.contains("hop() {") && bash.contains("complete -F _hop_complete hop"));
+        assert!(zsh.contains("zhop() {") && zsh.contains("compdef _zhop zhop"));
+        assert!(bash.contains("zhop() {") && bash.contains("complete -F _zhop_complete zhop"));
     }
 }

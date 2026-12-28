@@ -20,15 +20,15 @@ const BACKUP_FILE: &str = "bookmarks.json.bak";
 const DEFAULT_LOCK_TIMEOUT: Duration = Duration::from_secs(2);
 const LOCK_POLL: Duration = Duration::from_millis(10);
 
-/// `$XDG_CONFIG_HOME/hop`, else `$HOME/.config/hop`.
+/// `$XDG_CONFIG_HOME/zhop`, else `$HOME/.config/zhop`.
 ///
 /// Resolved by hand on purpose by using `dirs::config_dir()` which returns
 /// `~/Library/Applications Support` on macOS. A relative or empty
 /// `XDG_CONFIG_HOME` is ignored as the XDG spec requires.
 pub fn config_dir_from(xdg: Option<OsString>, home: &Path) -> PathBuf {
     match xdg.map(PathBuf::from) {
-        Some(dir) if dir.is_absolute() => dir.join("hop"),
-        _ => home.join(".config").join("hop"),
+        Some(dir) if dir.is_absolute() => dir.join("zhop"),
+        _ => home.join(".config").join("zhop"),
     }
 }
 
@@ -190,7 +190,7 @@ mod tests {
 
     fn setup() -> (TempDir, PathBuf, StoreFile) {
         let tmp = tempdir().unwrap();
-        let dir = tmp.path().join("hop");
+        let dir = tmp.path().join("zhop");
         let store_file = StoreFile::new(dir.clone());
         (tmp, dir, store_file)
     }
@@ -208,12 +208,12 @@ mod tests {
     #[test]
     fn config_dir_resolution() {
         let home = Path::new("/Users/alice");
-        let fallback = PathBuf::from("/Users/alice/.config/hop");
+        let fallback = PathBuf::from("/Users/alice/.config/zhop");
 
         assert_eq!(config_dir_from(None, home), fallback);
         assert_eq!(
             config_dir_from(Some("/xdg".into()), home),
-            PathBuf::from("/xdg/hop")
+            PathBuf::from("/xdg/zhop")
         );
         assert_eq!(config_dir_from(Some("".into()), home), fallback);
         assert_eq!(config_dir_from(Some("relative".into()), home), fallback);

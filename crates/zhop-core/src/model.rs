@@ -6,7 +6,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 
 pub const CURRENT_VERSION: u32 = 1;
-pub const DEFAULT_SYNC_DIR: &str = "~/hop";
+pub const DEFAULT_SYNC_DIR: &str = "~/zhop";
 
 fn default_sync_dir() -> String {
     DEFAULT_SYNC_DIR.to_string()
@@ -81,7 +81,7 @@ mod tests {
 
     const SPEC_JSON: &str = r#"{
       "version": 1,
-      "sync_dir": "~/hop",
+      "sync_dir": "~/zhop",
       "bookmarks": {
         "term2026-test": {
           "path": "/Users/alice/Desktop/Workspace/Projects/Unit/Integrate/Term2026/test",
@@ -97,7 +97,7 @@ mod tests {
     fn default_store_is_v1() {
         let store = Store::default();
         assert_eq!(store.version, CURRENT_VERSION);
-        assert_eq!(store.sync_dir, "~/hop");
+        assert_eq!(store.sync_dir, "~/zhop");
         assert!(store.bookmarks.is_empty());
     }
 

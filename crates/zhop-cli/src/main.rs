@@ -6,15 +6,15 @@ use std::process::ExitCode;
 
 use clap::error::ErrorKind;
 use clap::{CommandFactory, Parser, Subcommand};
-use hop_core::error::{HopError, Result};
-use hop_core::name;
-use hop_core::store::StoreFile;
+use zhop_core::error::{HopError, Result};
+use zhop_core::name;
+use zhop_core::store::StoreFile;
 
 use shell::Shell;
 
 #[derive(Parser)]
 #[command(
-    name = "hop",
+    name = "zhop",
     version,
     about = "Named directory bookmarks for your shell",
     arg_required_else_help = true
@@ -78,7 +78,7 @@ enum Cmd {
     Archive { name: String },
     /// Make an archived bookmark active again
     Unarchive { name: String },
-    /// Sync symlinks for active bookmarks into the hub directory (default ~/hop)
+    /// Sync symlinks for active bookmarks into the hub directory (default ~/zhop)
     Sync {
         /// Show what would change without changing anything
         #[arg(long)]
@@ -118,7 +118,7 @@ fn init(shell: Option<Shell>) {
         None => Cli::command()
             .error(
                 ErrorKind::MissingRequiredArgument,
-                "could not detect your shell from $SHELL; run `hop init zsh` or `hop init bash`",
+                "could not detect your shell from $SHELL; run `zhop init zsh` or `zhop init bash`",
             )
             .exit(),
     }
@@ -173,9 +173,9 @@ fn main() -> ExitCode {
     match run(cli) {
         Ok(()) => ExitCode::SUCCESS,
         Err(err) => {
-            eprintln!("hop: {err}");
+            eprintln!("zhop: {err}");
             if let HopError::TargetMissing { name, .. } = &err {
-                eprintln!("hint: run `hop doctor`, or `hop rm {name}` / `hop add --force {name} <new-path>`");
+                eprintln!("hint: run `zhop doctor`, or `zhop rm {name}` / `zhop add --force {name} <new-path>`");
             }
             ExitCode::from(exit_code(&err))
         }

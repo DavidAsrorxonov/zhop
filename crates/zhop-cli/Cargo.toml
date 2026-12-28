@@ -1,16 +1,16 @@
 [package]
-name = "hop-cli"
+name = "zhop-cli"
 description = "Named directory bookmarks for the shell"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [[bin]]
-name = "hop"
+name = "zhop"
 path = "src/main.rs"
 
 [dependencies]
-hop-core.workspace = true
+zhop-core.workspace = true
 clap.workspace = true
 anyhow.workspace = true
 serde_json.workspace = true

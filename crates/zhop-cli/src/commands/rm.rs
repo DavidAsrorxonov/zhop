@@ -1,5 +1,5 @@
-use hop_core::error::{HopError, Result};
-use hop_core::store::StoreFile;
+use zhop_core::error::{HopError, Result};
+use zhop_core::store::StoreFile;
 
 pub fn run(store: &StoreFile, name: &str) -> Result<()> {
     store.update(|s| {

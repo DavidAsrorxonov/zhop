@@ -1,14 +1,14 @@
-# File Tree: hop
+# File Tree: zhop
 
 **Generated:** 12/23/2026, 4:44:42 PM
-**Root Path:** `/hop`
+**Root Path:** `/zhop`
 
 ```
 ├── 📁 .github
 │   └── 📁 workflows
 │       └── ⚙️ ci.yml
 ├── 📁 crates
-│   ├── 📁 hop-cli
+│   ├── 📁 zhop-cli
 │   │   ├── 📁 src
 │   │   │   ├── 📁 commands
 │   │   │   │   ├── 🦀 add.rs
@@ -20,7 +20,7 @@
 │   │   ├── 📁 tests
 │   │   │   └── 🦀 cli.rs
 │   │   └── ⚙️ Cargo.toml
-│   └── 📁 hop-core
+│   └── 📁 zhop-core
 │       ├── 📁 src
 │       │   ├── 🦀 error.rs
 │       │   ├── 🦀 lib.rs

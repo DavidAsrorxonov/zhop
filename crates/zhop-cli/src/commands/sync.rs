@@ -1,7 +1,7 @@
-use hop_core::error::{HopError, Result};
-use hop_core::resolve::home_dir;
-use hop_core::store::StoreFile;
-use hop_core::sync::{self, Action};
+use zhop_core::error::{HopError, Result};
+use zhop_core::resolve::home_dir;
+use zhop_core::store::StoreFile;
+use zhop_core::sync::{self, Action};
 
 pub fn run(store: &StoreFile, dry_run: bool, prune: bool) -> Result<()> {
     let home = home_dir()?;
@@ -45,7 +45,7 @@ fn print_report(actions: &[Action], dry_run: bool) {
             Action::Update { name, target } => println!("update  {name} -> {}", target.display()),
             Action::Remove { name } => println!("remove  {name}"),
             Action::Stale { name } => {
-                println!("stale   {name} (run `hop sync --prune` to remove it)")
+                println!("stale   {name} (run `zhop sync --prune` to remove it)")
             }
             Action::Conflict { name, reason } => println!("conflict {name}: {reason}"),
         }

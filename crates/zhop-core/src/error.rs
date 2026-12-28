@@ -30,10 +30,10 @@ pub enum HopError {
     #[error("sync conflict at {}: {reason}", .path.display())]
     SyncConflict { path: PathBuf, reason: String },
 
-    #[error("bookmark store is busy (another hop process is writing)")]
+    #[error("bookmark store is busy (another zhop process is writing)")]
     StoreBusy,
 
-    #[error("unsupported store version {found} (this hop understands up to {supported})")]
+    #[error("unsupported store version {found} (this zhop understands up to {supported})")]
     UnsupportedVersion { found: u32, supported: u32 },
 
     #[error("{0} problem(s) found")]

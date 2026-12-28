@@ -1,11 +1,11 @@
-# bash completion for hop. Uses only compgen/COMP_* (works in bash 3.2).
-_hop_complete() {
+# bash completion for zhop. Uses only compgen/COMP_* (works in bash 3.2).
+_zhop_complete() {
   local cur="${COMP_WORDS[COMP_CWORD]}"
   local subcmds="add rm list path go tag untag archive unarchive sync doctor init help"
   COMPREPLY=()
 
   if [ "$COMP_CWORD" -eq 1 ]; then
-    COMPREPLY=( $(compgen -W "$subcmds $(command hop list --names 2>/dev/null)" -- "$cur") )
+    COMPREPLY=( $(compgen -W "$subcmds $(command zhop list --names 2>/dev/null)" -- "$cur") )
     return 0
   fi
 
@@ -23,12 +23,12 @@ _hop_complete() {
   case "${COMP_WORDS[1]}" in
     go|path|archive)
       if [ "$COMP_CWORD" -eq 2 ]; then
-        COMPREPLY=( $(compgen -W "$(command hop list --names 2>/dev/null)" -- "$cur") )
+        COMPREPLY=( $(compgen -W "$(command zhop list --names 2>/dev/null)" -- "$cur") )
       fi
       ;;
     rm|tag|untag|unarchive)
       if [ "$COMP_CWORD" -eq 2 ]; then
-        COMPREPLY=( $(compgen -W "$(command hop list --all --names 2>/dev/null)" -- "$cur") )
+        COMPREPLY=( $(compgen -W "$(command zhop list --all --names 2>/dev/null)" -- "$cur") )
       fi
       ;;
     init)
@@ -44,4 +44,4 @@ _hop_complete() {
   esac
   return 0
 }
-complete -F _hop_complete hop
+complete -F _zhop_complete zhop

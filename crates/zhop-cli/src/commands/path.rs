@@ -1,6 +1,6 @@
-use hop_core::error::{HopError, Result};
-use hop_core::resolve::resolve_name;
-use hop_core::store::StoreFile;
+use zhop_core::error::{HopError, Result};
+use zhop_core::resolve::resolve_name;
+use zhop_core::store::StoreFile;
 
 pub fn run(store: &StoreFile, input: &str) -> Result<()> {
     let data = store.load()?;

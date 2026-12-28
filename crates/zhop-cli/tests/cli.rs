@@ -29,14 +29,14 @@ fn setup() -> Env {
 }
 
 fn std_cmd(env: &Env) -> std::process::Command {
-    let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_hop"));
+    let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_zhop"));
     cmd.env("HOME", &env.home)
         .env("XDG_CONFIG_HOME", &env.xdg)
         .current_dir(&env.work);
     cmd
 }
 
-fn hop(env: &Env) -> Command {
+fn zhop(env: &Env) -> Command {
     Command::from_std(std_cmd(env))
 }
 
@@ -50,8 +50,8 @@ fn canon(env: &Env, rel: &str) -> String {
 #[test]
 fn add_then_path_prints_canonical_path() {
     let env = setup();
-    hop(&env).args(["add", "proj", "proj"]).assert().success();
-    hop(&env)
+    zhop(&env).args(["add", "proj", "proj"]).assert().success();
+    zhop(&env)
         .args(["path", "proj"])
         .assert()
         .success()
@@ -61,12 +61,12 @@ fn add_then_path_prints_canonical_path() {
 #[test]
 fn add_defaults_to_current_directory() {
     let env = setup();
-    hop(&env)
+    zhop(&env)
         .current_dir(env.work.join("proj"))
         .args(["add", "here"])
         .assert()
         .success();
-    hop(&env)
+    zhop(&env)
         .args(["path", "here"])
         .assert()
         .success()
@@ -76,19 +76,19 @@ fn add_defaults_to_current_directory() {
 #[test]
 fn add_existing_requires_force() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env)
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env)
         .args(["add", "a", "proj"])
         .assert()
         .code(1)
         .stderr(predicate::str::contains("already exists"));
 
     fs::create_dir(env.work.join("other")).unwrap();
-    hop(&env)
+    zhop(&env)
         .args(["add", "a", "other", "--force"])
         .assert()
         .success();
-    hop(&env)
+    zhop(&env)
         .args(["path", "a"])
         .assert()
         .success()
@@ -98,12 +98,12 @@ fn add_existing_requires_force() {
 #[test]
 fn invalid_and_reserved_names_are_usage_errors() {
     let env = setup();
-    hop(&env)
+    zhop(&env)
         .args(["add", "Foo"])
         .assert()
         .code(2)
         .stderr(predicate::str::contains("lowercase"));
-    hop(&env)
+    zhop(&env)
         .args(["add", "list"])
         .assert()
         .code(2)
@@ -113,7 +113,7 @@ fn invalid_and_reserved_names_are_usage_errors() {
 #[test]
 fn add_missing_directory_exits_4() {
     let env = setup();
-    hop(&env)
+    zhop(&env)
         .args(["add", "x", "nope"])
         .assert()
         .code(4)
@@ -123,7 +123,7 @@ fn add_missing_directory_exits_4() {
 #[test]
 fn path_unknown_exits_3() {
     let env = setup();
-    hop(&env)
+    zhop(&env)
         .args(["path", "nothing"])
         .assert()
         .code(3)
@@ -134,11 +134,11 @@ fn path_unknown_exits_3() {
 fn prefix_resolves_and_ambiguous_exits_5() {
     let env = setup();
     for name in ["term2026-a", "term2026-b", "solo-x"] {
-        hop(&env).args(["add", name, "proj"]).assert().success();
+        zhop(&env).args(["add", name, "proj"]).assert().success();
     }
 
-    hop(&env).args(["path", "solo"]).assert().success();
-    hop(&env)
+    zhop(&env).args(["path", "solo"]).assert().success();
+    zhop(&env)
         .args(["path", "term2026"])
         .assert()
         .code(5)
@@ -148,10 +148,10 @@ fn prefix_resolves_and_ambiguous_exits_5() {
 #[test]
 fn missing_target_exits_4_with_hint() {
     let env = setup();
-    hop(&env).args(["add", "proj", "proj"]).assert().success();
+    zhop(&env).args(["add", "proj", "proj"]).assert().success();
     fs::remove_dir(env.work.join("proj")).unwrap();
 
-    hop(&env)
+    zhop(&env)
         .args(["path", "proj"])
         .assert()
         .code(4)
@@ -164,8 +164,8 @@ fn missing_target_exits_4_with_hint() {
 #[test]
 fn go_behaves_like_path() {
     let env = setup();
-    hop(&env).args(["add", "proj", "proj"]).assert().success();
-    hop(&env)
+    zhop(&env).args(["add", "proj", "proj"]).assert().success();
+    zhop(&env)
         .args(["go", "proj"])
         .assert()
         .success()
@@ -175,34 +175,34 @@ fn go_behaves_like_path() {
 #[test]
 fn rm_removes_bookmark_but_not_directory() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env)
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env)
         .args(["add", "term2026-a", "proj"])
         .assert()
         .success();
 
-    hop(&env).args(["rm", "a"]).assert().success();
-    hop(&env).args(["path", "a"]).assert().code(3);
+    zhop(&env).args(["rm", "a"]).assert().success();
+    zhop(&env).args(["path", "a"]).assert().code(3);
     assert!(env.work.join("proj").is_dir());
 
     // rm needs the exact name: a prefix must never delete anything.
-    hop(&env).args(["rm", "term2026"]).assert().code(3);
-    hop(&env).args(["path", "term2026-a"]).assert().success();
-    hop(&env).args(["rm", "missing"]).assert().code(3);
+    zhop(&env).args(["rm", "term2026"]).assert().code(3);
+    zhop(&env).args(["path", "term2026-a"]).assert().success();
+    zhop(&env).args(["rm", "missing"]).assert().code(3);
 }
 
 #[test]
 fn list_prints_sorted_names_and_paths() {
     let env = setup();
-    hop(&env).args(["add", "b", "proj"]).assert().success();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["add", "b", "proj"]).assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
 
-    hop(&env)
+    zhop(&env)
         .args(["list", "--names"])
         .assert()
         .success()
         .stdout("a\nb\n");
-    hop(&env)
+    zhop(&env)
         .arg("list")
         .assert()
         .success()
@@ -223,7 +223,7 @@ fn concurrent_processes_lose_nothing() {
         assert!(child.wait().unwrap().success());
     }
 
-    hop(&env)
+    zhop(&env)
         .args(["list", "--names"])
         .assert()
         .success()
@@ -233,23 +233,23 @@ fn concurrent_processes_lose_nothing() {
 #[test]
 fn version_flag_works() {
     let env = setup();
-    hop(&env)
+    zhop(&env)
         .arg("--version")
         .assert()
         .success()
-        .stdout(predicate::str::starts_with("hop "));
+        .stdout(predicate::str::starts_with("zhop "));
 }
 
 #[test]
 fn tag_adds_sorted_deduplicated_tags() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env)
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env)
         .args(["tag", "a", "beta", "alpha", "beta"])
         .assert()
         .success()
         .stdout("Tags for 'a': alpha, beta\n");
-    hop(&env)
+    zhop(&env)
         .arg("list")
         .assert()
         .success()
@@ -259,17 +259,17 @@ fn tag_adds_sorted_deduplicated_tags() {
 #[test]
 fn untag_removes_tags() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env)
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env)
         .args(["tag", "a", "alpha", "beta"])
         .assert()
         .success();
-    hop(&env)
+    zhop(&env)
         .args(["untag", "a", "alpha", "missing"])
         .assert()
         .success()
         .stdout("Tags for 'a': beta\n");
-    hop(&env)
+    zhop(&env)
         .args(["untag", "a", "beta"])
         .assert()
         .success()
@@ -279,57 +279,60 @@ fn untag_removes_tags() {
 #[test]
 fn tag_validates_input_and_requires_exact_name() {
     let env = setup();
-    hop(&env)
+    zhop(&env)
         .args(["add", "term2026-a", "proj"])
         .assert()
         .success();
 
     // A prefix is not enough for mutating commands.
-    hop(&env).args(["tag", "term2026", "x"]).assert().code(3);
-    hop(&env)
+    zhop(&env).args(["tag", "term2026", "x"]).assert().code(3);
+    zhop(&env)
         .args(["tag", "term2026-a", "Beta"])
         .assert()
         .code(2)
         .stderr(predicate::str::contains("lowercase"));
     // No tags given.
-    hop(&env).args(["tag", "term2026-a"]).assert().code(2);
+    zhop(&env).args(["tag", "term2026-a"]).assert().code(2);
 }
 
 #[test]
 fn archive_hides_bookmark_but_exact_name_still_jumps() {
     let env = setup();
-    hop(&env).args(["add", "keep", "proj"]).assert().success();
-    hop(&env)
+    zhop(&env).args(["add", "keep", "proj"]).assert().success();
+    zhop(&env)
         .args(["add", "old-proj", "proj"])
         .assert()
         .success();
-    hop(&env)
+    zhop(&env)
         .args(["archive", "old-proj"])
         .assert()
         .success()
         .stdout("Archived 'old-proj'\n");
 
-    hop(&env)
+    zhop(&env)
         .args(["list", "--names"])
         .assert()
         .success()
         .stdout("keep\n");
-    hop(&env)
+    zhop(&env)
         .args(["list", "--all", "--names"])
         .assert()
         .success()
         .stdout("keep\nold-proj\n");
-    hop(&env)
+    zhop(&env)
         .args(["list", "--all"])
         .assert()
         .success()
         .stdout(predicate::str::contains("[archived]"));
 
-    hop(&env).args(["path", "old-proj"]).assert().success();
-    hop(&env).args(["path", "old"]).assert().code(3);
+    zhop(&env).args(["path", "old-proj"]).assert().success();
+    zhop(&env).args(["path", "old"]).assert().code(3);
 
-    hop(&env).args(["unarchive", "old-proj"]).assert().success();
-    hop(&env)
+    zhop(&env)
+        .args(["unarchive", "old-proj"])
+        .assert()
+        .success();
+    zhop(&env)
         .args(["list", "--names"])
         .assert()
         .success()
@@ -339,26 +342,26 @@ fn archive_hides_bookmark_but_exact_name_still_jumps() {
 #[test]
 fn archive_requires_exact_name() {
     let env = setup();
-    hop(&env).args(["add", "keep", "proj"]).assert().success();
-    hop(&env).args(["archive", "ke"]).assert().code(3);
-    hop(&env).args(["archive", "nothing"]).assert().code(3);
-    hop(&env).args(["unarchive", "nothing"]).assert().code(3);
+    zhop(&env).args(["add", "keep", "proj"]).assert().success();
+    zhop(&env).args(["archive", "ke"]).assert().code(3);
+    zhop(&env).args(["archive", "nothing"]).assert().code(3);
+    zhop(&env).args(["unarchive", "nothing"]).assert().code(3);
 }
 
 #[test]
 fn list_filters_by_tag() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env).args(["add", "b", "proj"]).assert().success();
-    hop(&env).args(["tag", "a", "work"]).assert().success();
-    hop(&env).args(["tag", "b", "home"]).assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["add", "b", "proj"]).assert().success();
+    zhop(&env).args(["tag", "a", "work"]).assert().success();
+    zhop(&env).args(["tag", "b", "home"]).assert().success();
 
-    hop(&env)
+    zhop(&env)
         .args(["list", "--names", "--tag", "work"])
         .assert()
         .success()
         .stdout("a\n");
-    hop(&env)
+    zhop(&env)
         .args(["list", "--names", "--tag", "nope"])
         .assert()
         .success()
@@ -368,15 +371,15 @@ fn list_filters_by_tag() {
 #[test]
 fn list_json_is_valid_and_complete() {
     let env = setup();
-    hop(&env)
+    zhop(&env)
         .args(["list", "--json"])
         .assert()
         .success()
         .stdout("[]\n");
 
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env).args(["tag", "a", "work"]).assert().success();
-    let out = hop(&env)
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["tag", "a", "work"]).assert().success();
+    let out = zhop(&env)
         .args(["list", "--json"])
         .assert()
         .success()
@@ -394,22 +397,22 @@ fn list_json_is_valid_and_complete() {
     assert!(item["last_used_at"].is_null());
     assert!(item["created_at"].as_str().unwrap().ends_with('Z'));
 
-    hop(&env)
+    zhop(&env)
         .args(["list", "--json", "--names"])
         .assert()
         .code(2);
 }
 
 fn hub(env: &Env) -> PathBuf {
-    env.home.join("hop")
+    env.home.join("zhop")
 }
 
 #[test]
 fn sync_creates_symlinks_in_hub() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
 
-    hop(&env)
+    zhop(&env)
         .arg("sync")
         .assert()
         .success()
@@ -417,7 +420,7 @@ fn sync_creates_symlinks_in_hub() {
     let target = fs::read_link(hub(&env).join("a")).unwrap();
     assert_eq!(target.display().to_string(), canon(&env, "proj"));
 
-    hop(&env)
+    zhop(&env)
         .arg("sync")
         .assert()
         .success()
@@ -427,9 +430,9 @@ fn sync_creates_symlinks_in_hub() {
 #[test]
 fn sync_dry_run_changes_nothing() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
 
-    hop(&env)
+    zhop(&env)
         .args(["sync", "--dry-run"])
         .assert()
         .success()
@@ -441,10 +444,10 @@ fn sync_dry_run_changes_nothing() {
 fn sync_conflict_exits_4_and_keeps_real_directory() {
     let env = setup();
     fs::create_dir_all(hub(&env).join("a")).unwrap(); // a real directory
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env).args(["add", "b", "proj"]).assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["add", "b", "proj"]).assert().success();
 
-    hop(&env)
+    zhop(&env)
         .arg("sync")
         .assert()
         .code(4)
@@ -461,20 +464,20 @@ fn sync_conflict_exits_4_and_keeps_real_directory() {
 #[test]
 fn rm_and_archive_remove_only_managed_links() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env).args(["add", "b", "proj"]).assert().success();
-    hop(&env).arg("sync").assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["add", "b", "proj"]).assert().success();
+    zhop(&env).arg("sync").assert().success();
     std::os::unix::fs::symlink(env.work.join("proj"), hub(&env).join("hand")).unwrap();
 
-    hop(&env).args(["rm", "a"]).assert().success();
+    zhop(&env).args(["rm", "a"]).assert().success();
     assert!(fs::symlink_metadata(hub(&env).join("a")).is_err());
 
-    hop(&env).args(["archive", "b"]).assert().success();
+    zhop(&env).args(["archive", "b"]).assert().success();
     assert!(fs::symlink_metadata(hub(&env).join("b")).is_err());
 
     // The user's own link survives, and nothing is left to sync.
     assert!(fs::symlink_metadata(hub(&env).join("hand")).is_ok());
-    hop(&env)
+    zhop(&env)
         .arg("sync")
         .assert()
         .success()
@@ -484,24 +487,24 @@ fn rm_and_archive_remove_only_managed_links() {
 #[test]
 fn sync_prune_removes_stale_links_only_when_asked() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env).arg("sync").assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).arg("sync").assert().success();
 
-    // Remove the bookmark behind hop's back (as a hand edit or the GUI might).
-    let store_path = env.xdg.join("hop/bookmarks.json");
+    // Remove the bookmark behind zhop's back (as a hand edit or the GUI might).
+    let store_path = env.xdg.join("zhop/bookmarks.json");
     let mut value: serde_json::Value =
         serde_json::from_str(&fs::read_to_string(&store_path).unwrap()).unwrap();
     value["bookmarks"].as_object_mut().unwrap().remove("a");
     fs::write(&store_path, serde_json::to_string_pretty(&value).unwrap()).unwrap();
 
-    hop(&env)
+    zhop(&env)
         .arg("sync")
         .assert()
         .success()
         .stdout(predicate::str::contains("stale   a"));
     assert!(fs::symlink_metadata(hub(&env).join("a")).is_ok());
 
-    hop(&env)
+    zhop(&env)
         .args(["sync", "--prune"])
         .assert()
         .success()
@@ -509,17 +512,17 @@ fn sync_prune_removes_stale_links_only_when_asked() {
     assert!(fs::symlink_metadata(hub(&env).join("a")).is_err());
 }
 
-/// `hop doctor` with the wrapper marker set, so the wrapper warning stays out of the way.
+/// `zhop doctor` with the wrapper marker set, so the wrapper warning stays out of the way.
 fn doctor(env: &Env) -> Command {
-    let mut cmd = hop(env);
-    cmd.env("HOP_SHELL_WRAPPER", "1").arg("doctor");
+    let mut cmd = zhop(env);
+    cmd.env("ZHOP_SHELL_WRAPPER", "1").arg("doctor");
     cmd
 }
 
 #[test]
 fn doctor_healthy_store_passes() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
     doctor(&env)
         .assert()
         .success()
@@ -529,8 +532,8 @@ fn doctor_healthy_store_passes() {
 #[test]
 fn doctor_warns_when_wrapper_is_missing_but_still_succeeds() {
     let env = setup();
-    hop(&env)
-        .env_remove("HOP_SHELL_WRAPPER")
+    zhop(&env)
+        .env_remove("ZHOP_SHELL_WRAPPER")
         .arg("doctor")
         .assert()
         .success()
@@ -543,7 +546,7 @@ fn doctor_warns_when_wrapper_is_missing_but_still_succeeds() {
 #[test]
 fn doctor_errors_exit_1() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
     fs::remove_dir(env.work.join("proj")).unwrap();
 
     doctor(&env)
@@ -559,8 +562,8 @@ fn doctor_errors_exit_1() {
 #[test]
 fn doctor_warns_about_duplicate_paths() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env).args(["add", "b", "proj"]).assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).args(["add", "b", "proj"]).assert().success();
 
     doctor(&env)
         .assert()
@@ -571,9 +574,9 @@ fn doctor_warns_about_duplicate_paths() {
 #[test]
 fn doctor_notices_bookmarks_missing_from_the_hub() {
     let env = setup();
-    hop(&env).args(["add", "a", "proj"]).assert().success();
-    hop(&env).arg("sync").assert().success();
-    hop(&env).args(["add", "b", "proj"]).assert().success();
+    zhop(&env).args(["add", "a", "proj"]).assert().success();
+    zhop(&env).arg("sync").assert().success();
+    zhop(&env).args(["add", "b", "proj"]).assert().success();
 
     doctor(&env)
         .assert()
@@ -584,8 +587,8 @@ fn doctor_notices_bookmarks_missing_from_the_hub() {
 #[test]
 fn doctor_reports_a_corrupt_store() {
     let env = setup();
-    fs::create_dir_all(env.xdg.join("hop")).unwrap();
-    fs::write(env.xdg.join("hop/bookmarks.json"), "not json").unwrap();
+    fs::create_dir_all(env.xdg.join("zhop")).unwrap();
+    fs::write(env.xdg.join("zhop/bookmarks.json"), "not json").unwrap();
 
     doctor(&env)
         .assert()

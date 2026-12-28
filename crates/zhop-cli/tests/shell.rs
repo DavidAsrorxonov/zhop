@@ -44,14 +44,14 @@ fn shells() -> Vec<&'static str> {
 
 fn init_line(shell: &str) -> &'static str {
     if shell.ends_with("bash") {
-        r#"eval "$(hop init bash)""#
+        r#"eval "$(zhop init bash)""#
     } else {
-        r#"eval "$(hop init zsh)""#
+        r#"eval "$(zhop init zsh)""#
     }
 }
 
 fn run_shell(shell: &str, env: &Env, script: &str) -> Output {
-    let bin_dir = Path::new(env!("CARGO_BIN_EXE_hop")).parent().unwrap();
+    let bin_dir = Path::new(env!("CARGO_BIN_EXE_zhop")).parent().unwrap();
     let path = format!(
         "{}:{}",
         bin_dir.display(),
@@ -78,17 +78,17 @@ fn stdout(out: &Output) -> String {
 }
 
 fn hop_bin() -> AssertCommand {
-    AssertCommand::new(env!("CARGO_BIN_EXE_hop"))
+    AssertCommand::new(env!("CARGO_BIN_EXE_zhop"))
 }
 
 #[test]
 fn init_emits_wrapper_and_completion() {
     hop_bin().args(["init", "zsh"]).assert().success().stdout(
-        predicate::str::contains("hop() {").and(predicate::str::contains("compdef _hop hop")),
+        predicate::str::contains("zhop() {").and(predicate::str::contains("compdef _zhop zhop")),
     );
     hop_bin().args(["init", "bash"]).assert().success().stdout(
-        predicate::str::contains("hop() {")
-            .and(predicate::str::contains("complete -F _hop_complete hop")),
+        predicate::str::contains("zhop() {")
+            .and(predicate::str::contains("complete -F _zhop_complete zhop")),
     );
 }
 
@@ -99,7 +99,7 @@ fn init_detects_shell_from_env() {
         .env("SHELL", "/bin/zsh")
         .assert()
         .success()
-        .stdout(predicate::str::contains("compdef _hop hop"));
+        .stdout(predicate::str::contains("compdef _zhop zhop"));
     hop_bin()
         .arg("init")
         .env("SHELL", "/usr/bin/fish")
@@ -117,7 +117,7 @@ fn wrapper_jumps_with_plain_and_go_forms() {
     for shell in shells() {
         let env = setup();
         let script = format!(
-            "{}\nhop add proj proj >/dev/null\nhop proj\npwd -P\ncd ..\nhop go proj\npwd -P\n",
+            "{}\nzhop add proj proj >/dev/null\nzhop proj\npwd -P\ncd ..\nzhop go proj\npwd -P\n",
             init_line(shell)
         );
         let out = run_shell(shell, &env, &script);
@@ -130,13 +130,13 @@ fn wrapper_jumps_with_plain_and_go_forms() {
 fn wrapper_passes_flags_through_without_cd() {
     for shell in shells() {
         let env = setup();
-        let script = format!("{}\nhop --version\npwd -P\n", init_line(shell));
+        let script = format!("{}\nzhop --version\npwd -P\n", init_line(shell));
         let out = run_shell(shell, &env, &script);
         let text = stdout(&out);
         let lines: Vec<&str> = text.lines().collect();
 
         assert_eq!(lines.len(), 2, "shell: {shell}, output: {text}");
-        assert!(lines[0].starts_with("hop "), "shell: {shell}");
+        assert!(lines[0].starts_with("zhop "), "shell: {shell}");
         assert_eq!(lines[1], canon(&env.work), "shell: {shell}");
     }
 }
@@ -146,7 +146,7 @@ fn wrapper_failed_lookup_does_not_cd() {
     for shell in shells() {
         let env = setup();
         let script = format!(
-            "{}\nhop nothing 2>/dev/null\necho \"rc=$?\"\npwd -P\n",
+            "{}\nzhop nothing 2>/dev/null\necho \"rc=$?\"\npwd -P\n",
             init_line(shell)
         );
         let out = run_shell(shell, &env, &script);
@@ -164,12 +164,12 @@ fn bash_completion_suggests_bookmark_names() {
         return;
     }
     let env = setup();
-    let script = r#"eval "$(hop init bash)"
-hop add proj proj >/dev/null
-hop add other proj >/dev/null
-COMP_WORDS=(hop pr)
+    let script = r#"eval "$(zhop init bash)"
+zhop add proj proj >/dev/null
+zhop add other proj >/dev/null
+COMP_WORDS=(zhop pr)
 COMP_CWORD=1
-_hop_complete
+_zhop_complete
 echo "${COMPREPLY[*]}"
 "#;
     let out = run_shell("/bin/bash", &env, script);
@@ -181,7 +181,7 @@ fn wrapper_tells_doctor_it_is_installed() {
     for shell in shells() {
         let env = setup();
         let script = format!(
-            "{}\nhop doctor\necho ---\ncommand hop doctor\n",
+            "{}\nzhop doctor\necho ---\ncommand zhop doctor\n",
             init_line(shell)
         );
         let out = run_shell(shell, &env, &script);

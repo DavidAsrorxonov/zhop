@@ -1,7 +1,7 @@
-use hop_core::error::Result;
-use hop_core::model::Bookmark;
-use hop_core::store::StoreFile;
 use serde_json::Value;
+use zhop_core::error::Result;
+use zhop_core::model::Bookmark;
+use zhop_core::store::StoreFile;
 
 pub fn run(
     store: &StoreFile,
@@ -34,7 +34,7 @@ pub fn run(
     }
 
     if items.is_empty() {
-        eprintln!("No bookmarks yet. Add one with: hop add <name> [path]");
+        eprintln!("No bookmarks yet. Add one with: zhop add <name> [path]");
         return Ok(());
     }
 

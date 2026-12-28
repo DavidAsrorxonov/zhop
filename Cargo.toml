@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/hop-core", "crates/hop-cli"]
+members = ["crates/zhop-core", "crates/zhop-cli"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,7 +9,7 @@ license = "MIT"
 
 [workspace.dependencies]
 # internal
-hop-core = { path = "crates/hop-core" }
+zhop-core = { path = "crates/zhop-core" }
 
 # external
 clap = { version = "4", features = ["derive"] }
