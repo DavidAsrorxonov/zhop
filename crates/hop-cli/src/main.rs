@@ -87,6 +87,8 @@ enum Cmd {
         #[arg(long)]
         prune: bool,
     },
+    ///Check bookmarks, symlinks and shell setup for problems
+    Doctor,
     /// Print shell integration (wrapper + completion) for zsh or bash
     Init {
         /// Target shell (default: detected from $SHELL)
@@ -149,6 +151,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Archive { name } => commands::archive::set(&store, &name, true),
         Cmd::Unarchive { name } => commands::archive::set(&store, &name, false),
         Cmd::Sync { dry_run, prune } => commands::sync::run(&store, dry_run, prune),
+        Cmd::Doctor => commands::doctor::run(&store),
         Cmd::Init { .. } => unreachable!("handled above"),
     }
 }

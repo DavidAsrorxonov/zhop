@@ -36,6 +36,9 @@ pub enum HopError {
     #[error("unsupported store version {found} (this hop understands up to {supported})")]
     UnsupportedVersion { found: u32, supported: u32 },
 
+    #[error("{0} problem(s) found")]
+    ProblemsFound(usize),
+
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
 

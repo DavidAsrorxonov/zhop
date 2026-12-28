@@ -1,7 +1,7 @@
 # bash completion for hop. Uses only compgen/COMP_* (works in bash 3.2).
 _hop_complete() {
   local cur="${COMP_WORDS[COMP_CWORD]}"
-  local subcmds="add rm list path go tag untag archive unarchive sync init help"
+  local subcmds="add rm list path go tag untag archive unarchive sync doctor init help"
   COMPREPLY=()
 
   if [ "$COMP_CWORD" -eq 1 ]; then

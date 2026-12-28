@@ -175,3 +175,23 @@ echo "${COMPREPLY[*]}"
     let out = run_shell("/bin/bash", &env, script);
     assert_eq!(stdout(&out), "proj\n");
 }
+
+#[test]
+fn wrapper_tells_doctor_it_is_installed() {
+    for shell in shells() {
+        let env = setup();
+        let script = format!(
+            "{}\nhop doctor\necho ---\ncommand hop doctor\n",
+            init_line(shell)
+        );
+        let out = run_shell(shell, &env, &script);
+        let text = stdout(&out);
+        let (through_wrapper, direct) = text.split_once("---\n").unwrap();
+
+        assert_eq!(through_wrapper, "No problems found.\n", "shell: {shell}");
+        assert!(
+            direct.contains("wrapper is not active"),
+            "shell: {shell}, output: {text}"
+        );
+    }
+}

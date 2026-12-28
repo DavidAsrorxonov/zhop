@@ -23,6 +23,7 @@ _hop() {
       'archive:Hide a bookmark from list'
       'unarchive:Make an archived bookmark active'
       'sync:Sync symlinks into the hub directory'
+      'doctor:Check for problems'
       'init:Print shell integration'
     )
     names=(${(f)"$(command hop list --names 2>/dev/null)"})

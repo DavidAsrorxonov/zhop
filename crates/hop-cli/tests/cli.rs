@@ -508,3 +508,87 @@ fn sync_prune_removes_stale_links_only_when_asked() {
         .stdout(predicate::str::contains("remove  a"));
     assert!(fs::symlink_metadata(hub(&env).join("a")).is_err());
 }
+
+/// `hop doctor` with the wrapper marker set, so the wrapper warning stays out of the way.
+fn doctor(env: &Env) -> Command {
+    let mut cmd = hop(env);
+    cmd.env("HOP_SHELL_WRAPPER", "1").arg("doctor");
+    cmd
+}
+
+#[test]
+fn doctor_healthy_store_passes() {
+    let env = setup();
+    hop(&env).args(["add", "a", "proj"]).assert().success();
+    doctor(&env)
+        .assert()
+        .success()
+        .stdout("No problems found.\n");
+}
+
+#[test]
+fn doctor_warns_when_wrapper_is_missing_but_still_succeeds() {
+    let env = setup();
+    hop(&env)
+        .env_remove("HOP_SHELL_WRAPPER")
+        .arg("doctor")
+        .assert()
+        .success()
+        .stdout(
+            predicate::str::contains("wrapper is not active")
+                .and(predicate::str::contains("0 error(s), 1 warning(s)")),
+        );
+}
+
+#[test]
+fn doctor_errors_exit_1() {
+    let env = setup();
+    hop(&env).args(["add", "a", "proj"]).assert().success();
+    fs::remove_dir(env.work.join("proj")).unwrap();
+
+    doctor(&env)
+        .assert()
+        .code(1)
+        .stdout(
+            predicate::str::contains("error")
+                .and(predicate::str::contains("target directory is missing")),
+        )
+        .stderr(predicate::str::contains("problem(s) found"));
+}
+
+#[test]
+fn doctor_warns_about_duplicate_paths() {
+    let env = setup();
+    hop(&env).args(["add", "a", "proj"]).assert().success();
+    hop(&env).args(["add", "b", "proj"]).assert().success();
+
+    doctor(&env)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("a, b: all point to"));
+}
+
+#[test]
+fn doctor_notices_bookmarks_missing_from_the_hub() {
+    let env = setup();
+    hop(&env).args(["add", "a", "proj"]).assert().success();
+    hop(&env).arg("sync").assert().success();
+    hop(&env).args(["add", "b", "proj"]).assert().success();
+
+    doctor(&env)
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("b: no symlink"));
+}
+
+#[test]
+fn doctor_reports_a_corrupt_store() {
+    let env = setup();
+    fs::create_dir_all(env.xdg.join("hop")).unwrap();
+    fs::write(env.xdg.join("hop/bookmarks.json"), "not json").unwrap();
+
+    doctor(&env)
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("store:"));
+}

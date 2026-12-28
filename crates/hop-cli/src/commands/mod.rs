@@ -1,5 +1,6 @@
 pub mod add;
 pub mod archive;
+pub mod doctor;
 pub mod list;
 pub mod path;
 pub mod rm;

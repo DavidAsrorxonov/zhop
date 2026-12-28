@@ -9,7 +9,8 @@ hop() {
       ;;
     -*|add|rm|list|path|sync|doctor|init|tag|untag|archive|unarchive|touch|help)
       # Flags and real subcommands go straight to the binary.
-      command hop "$@"
+      # HOP_SHELL_WRAPPER lets `hop doctor` know the wrapper is installed.
+      HOP_SHELL_WRAPPER=1 command hop "$@"
       return $?
       ;;
     go)
