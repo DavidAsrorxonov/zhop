@@ -1,6 +1,10 @@
 [package]
 name = "zhop-core"
 description = "Core domain logic for zhop"
+authors.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
 version.workspace = true
 edition.workspace = true
 license.workspace = true

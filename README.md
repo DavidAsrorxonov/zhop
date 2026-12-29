@@ -1,5 +1,7 @@
 # zhop
 
+[![CI](https://github.com/DavidAsrorxonov/zhop/actions/workflows/ci.yml/badge.svg)](https://github.com/DavidAsrorxonov/zhop/actions/workflows/ci.yml)
+
 **Named directory bookmarks for your shell.** Pin a folder once, then jump to it from anywhere by name.
 
 ```console

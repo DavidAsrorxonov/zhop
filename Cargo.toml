@@ -3,6 +3,10 @@ resolver = "2"
 members = ["crates/zhop-core", "crates/zhop-cli"]
 
 [workspace.package]
+authors = ["Asrorkhonov Dovudkhon"]
+repository = "https://github.com/DavidAsrorxonov/zhop"
+keywords = ["cli", "bookmarks", "directory", "shell", "productivity"]
+categories = ["command-line-utilities"]
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
